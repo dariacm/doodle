@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="doodle" width="720">
+  <img src="docs/banner.svg" alt="doodle" width="720">
 </p>
 
 <p align="center">
