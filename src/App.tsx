@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { experiments } from './experiments'
+import { useState } from "react";
+import { experiments } from "./experiments";
 
-export default function App() {
-  const [activeId, setActiveId] = useState(experiments[0].id)
-  const active = experiments.find((e) => e.id === activeId) ?? experiments[0]
-  const Active = active.component
+export function App() {
+  const first = experiments[0]!;
+  const [activeId, setActiveId] = useState(first.id);
+  const active = experiments.find((e) => e.id === activeId) ?? first;
+  const Active = active.component;
 
   return (
     <div className="app">
@@ -14,7 +15,7 @@ export default function App() {
           {experiments.map((e) => (
             <button
               key={e.id}
-              className={e.id === activeId ? 'nav-item active' : 'nav-item'}
+              className={e.id === activeId ? "nav-item active" : "nav-item"}
               onClick={() => setActiveId(e.id)}
             >
               {e.title}
@@ -32,5 +33,5 @@ export default function App() {
         <Active key={active.id} />
       </main>
     </div>
-  )
+  );
 }

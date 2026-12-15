@@ -18,9 +18,11 @@
 
 ## 🚀 Start doodling
 
+Requires Node 26.12.1+ and pnpm.
+
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open the link, save a file, watch it change. That's the whole loop.
