@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" width="800" height="220" role="img" aria-label="doodle">
+  <style>
+    .blob { animation: float 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .b2 { animation-delay: -1.5s; } .b3 { animation-delay: -3s; } .b4 { animation-delay: -4.5s; } .b5 { animation-delay: -2s; }
+    .squiggle { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 3s ease-out forwards, wobble 4s ease-in-out 3s infinite; transform-origin: center; }
+    .title { font: 800 88px ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif; letter-spacing: -3px; fill: #1f1d2b; }
+    .letter { animation: bounce 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .l2 { animation-delay: .1s } .l3 { animation-delay: .2s } .l4 { animation-delay: .3s } .l5 { animation-delay: .4s } .l6 { animation-delay: .5s }
+    @keyframes float { 0%,100% { transform: translate(0,0) rotate(0) } 50% { transform: translate(0,-14px) rotate(12deg) } }
+    @keyframes draw { to { stroke-dashoffset: 0 } }
+    @keyframes wobble { 0%,100% { transform: skewX(0) } 50% { transform: skewX(-6deg) } }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0) scaleY(1) } 30% { transform: translateY(-10px) scaleY(1.05) } }
+    @media (prefers-color-scheme: dark) { .title { fill: #f3f0ea } }
+  </style>
+
+  <circle class="blob"    cx="90"  cy="60"  r="26" fill="#ff6b6b"/>
+  <rect   class="blob b2" x="660" y="36"  width="44" height="44" rx="12" fill="#ffd166"/>
+  <path   class="blob b3" d="M700 150 l26 44 h-52z" fill="#06d6a0"/>
+  <circle class="blob b4" cx="140" cy="170" r="16" fill="#4cc9f0"/>
+  <circle class="blob b5" cx="600" cy="185" r="11" fill="#b388eb"/>
+
+  <text x="400" y="132" text-anchor="middle" class="title">
+    <tspan class="letter">d</tspan><tspan class="letter l2">o</tspan><tspan class="letter l3">o</tspan><tspan class="letter l4">d</tspan><tspan class="letter l5">l</tspan><tspan class="letter l6">e</tspan>
+  </text>
+
+  <path class="squiggle" d="M250 165 q25 -22 50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"/>
+</svg>
