@@ -28,6 +28,13 @@ export function Wiggle() {
   // A ref points at a real DOM element; the cards use it as the walls of their box.
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // A different number of cards re-centres the row, which moves every card's home.
+  // x and y are offsets from home, so without lining up, a card near a wall could end up outside the box.
+  const changeCount = (next: number) => {
+    setCount(next);
+    setLineUp((n) => n + 1);
+  };
+
   return (
     <div className="panel">
       <div ref={boxRef} className="jelly-box">
@@ -39,7 +46,7 @@ export function Wiggle() {
       <div className="controls">
         <label className="row">
           Cards
-          <input type="range" min={1} max={COLORS.length} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+          <input type="range" min={1} max={COLORS.length} value={count} onChange={(e) => changeCount(Number(e.target.value))} />
           <output>{count}</output>
         </label>
         <label className="row">
