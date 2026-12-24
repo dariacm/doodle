@@ -148,6 +148,8 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
       dragTransition={{ bounceStiffness: 500, bounceDamping: 12 }}
       // Turns on the "pressed" look of the layer below.
       whileTap={reduceMotion ? undefined : "pressed"}
+      // whileTap makes an element reachable with the Tab key. Cards only respond to dragging, so skip them.
+      tabIndex={-1}
       whileDrag={{ zIndex: 1, cursor: "grabbing" }}
     >
       {/* Squish on press: wider and flatter, like pushing down on jelly.
