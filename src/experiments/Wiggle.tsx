@@ -101,25 +101,36 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
   const vx = useVelocity(x);
   const vy = useVelocity(y);
 
-  // 3. Stretch. Moving sideways makes the card wide and short; moving up/down makes it tall and thin.
-  //    useTransform(() => ...) recalculates whenever any motion value it reads changes.
-  const stretch = useTransform(() => {
-    const s = (Math.abs(vx.get()) - Math.abs(vy.get())) / FULL_STRETCH_SPEED;
-    return Math.max(-maxStretch, Math.min(maxStretch, s));
-  });
+  const speed = useTransform(() => Math.hypot(vx.get(), vy.get()));
 
-  // 4. Jelly. A spring follows the stretch but overshoots and wobbles before settling.
+  // 3. Stretch. The faster a card moves, the more it stretches along its path and thins out across it.
+  //    We store that as two numbers instead of an amount and an angle:
+  //      straight: + is wide, - is tall        diagonal: + leans towards ↘, - towards ↗
+  //    When a card bounces, its angle jumps by 180°, and a spring following it would twist the card around.
+  //    These two stay the same, because stretching along → and along ← looks identical.
+  //    useTransform(() => ...) recalculates whenever any motion value it reads changes.
+  const amount = useTransform(() => Math.min(maxStretch, speed.get() / FULL_STRETCH_SPEED));
+  // "|| 1" avoids dividing by zero when the card is still.
+  const straight = useTransform(() => (amount.get() * (vx.get() ** 2 - vy.get() ** 2)) / (speed.get() ** 2 || 1));
+  const diagonal = useTransform(() => (amount.get() * 2 * vx.get() * vy.get()) / (speed.get() ** 2 || 1));
+
+  // 4. Jelly. Springs follow the stretch but overshoot and wobble before settling.
   //    This is what makes the card jiggle after a sudden stop.
   const spring = { stiffness: 300, damping, mass: 0.8 };
-  const scaleX = useSpring(useTransform(stretch, (s) => 1 + s), spring);
-  const scaleY = useSpring(useTransform(stretch, (s) => 1 - s), spring);
+  const jellyStraight = useSpring(straight, spring);
+  const jellyDiagonal = useSpring(diagonal, spring);
+  // CSS has no "stretch diagonally" function, so we write the matrix ourselves: matrix(width, slant, slant, height, 0, 0).
+  const jellyTransform = useTransform(() => {
+    const s = jellyStraight.get();
+    const d = jellyDiagonal.get();
+    return `matrix(${1 + s}, ${d}, ${d}, ${1 - s}, 0, 0)`;
+  });
   // Lean into the direction of travel, like a jelly being dragged.
   const rotate = useSpring(useTransform(vx, [-2000, 2000], [-maxTilt, maxTilt], { clamp: true }), spring);
 
   // 5. Fear. 0 = calm, 1 = terrified. Only a card that has been let go gets scared:
   //    "thrown" is 1 after you release it and 0 while you hold it.
   const thrown = useMotionValue(0);
-  const speed = useTransform(() => Math.hypot(vx.get(), vy.get()));
   const speedFear = useTransform(speed, SCARY_SPEEDS, [0, 1]);
   // This spring has enough damping not to wobble, so the face changes smoothly.
   const fear = useSpring(useTransform(() => thrown.get() * speedFear.get()), { stiffness: 600, damping: 50 });
@@ -174,7 +185,7 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
           This needs its own layer. Motion measures the dragged element as a drag starts, and a squish running
           on that same element makes it misjudge where the walls are. */}
       <motion.div className="jelly-squish" variants={{ pressed: { scaleX: 1.12, scaleY: 0.88 } }}>
-        <motion.div className="jelly-body" style={{ background: color, scaleX, scaleY }}>
+        <motion.div className="jelly-body" style={{ background: color, transform: jellyTransform }}>
           <Face vx={vx} vy={vy} fear={fear} />
         </motion.div>
       </motion.div>
