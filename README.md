@@ -1,56 +1,50 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="doodle" width="720">
-</p>
+# <img src="docs/banner.svg" alt="doodle" width="720">
 
-<p align="center">
-  <b>A sketchbook for learning React, one wiggly experiment at a time.</b><br>
-  <sub>🎨 shapes · 🌀 motion · 🖍️ canvas · 🧊 3D · ✨ particles</sub>
-</p>
+A collection of small, interactive experiments in React, covering motion, canvas and 3D. Each one explores a single idea and is short enough to read in one sitting.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white" alt="React 19">
-  <img src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
-  <img src="https://img.shields.io/badge/Motion-✨-ff6b6b?style=flat-square" alt="Motion">
-  <img src="https://img.shields.io/badge/license-MIT-ffd166?style=flat-square" alt="MIT">
-</p>
+Built with React 19, TypeScript, Vite and [Motion](https://motion.dev).
 
----
+## Experiments
 
-## 🚀 Start doodling
+| Experiment | Description | Techniques |
+|---|---|---|
+| [Wiggle](src/experiments/Wiggle.tsx) | Cards that stretch in flight, squash against the walls and react to being thrown | Motion values, springs, drag gestures |
 
-Requires Node 26.12.1+ and pnpm.
+Planned: a drawing canvas, a floating-bubble physics simulation and a first 3D scene.
+
+## Running locally
+
+Requires [pnpm](https://pnpm.io) and Node 24.14.1 or later in the 24.x line, or 26.12.1 or later.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open the link, save a file, watch it change. That's the whole loop.
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Start the development server |
+| `pnpm typecheck` | Check types |
+| `pnpm build` | Create a production build |
+| `pnpm preview` | Serve the production build locally |
 
-## 🖼️ The gallery
-
-| | Experiment | What you poke at |
-|:-:|---|---|
-| 🟥 | **Wiggle** | Cards that bounce, tilt and drag. *(`useState`, lists, Motion)* |
-| 🖍️ | *Doodle pad* | *coming soon: draw on a canvas* |
-| 🫧 | *Bubbles* | *coming soon: floaty physics* |
-| 🧊 | *Spinny cube* | *coming soon: first 3D scene* |
-
-## ✏️ How experiments work
-
-1. Each one lives in `src/experiments/`
-2. It's registered in `src/experiments/index.ts`
-3. That puts it in the sidebar ✨
+## Project structure
 
 ```
 src/
-├── App.tsx            🪟 sidebar + stage
-├── index.css          🎨 colours & layout
+├── App.tsx          Page layout and navigation
+├── styles.css       Theme, layout and experiment styles
 └── experiments/
-    ├── index.ts       📋 the list
-    └── Wiggle.tsx     🟥 experiment #1
+    ├── index.ts     Experiment registry
+    └── Wiggle.tsx
 ```
 
----
+## Adding an experiment
 
-<p align="center"><sub>🔒 A personal sketchbook.<br>Made for fun · <a href="./LICENSE">MIT</a></sub></p>
+1. Create a component in `src/experiments/`.
+2. Register it in `src/experiments/index.ts` with an `id`, `title`, `blurb`, `techniques` and `component`. It then appears in the sidebar.
+3. To give it the standard frame and toolbar, use the `panel` and `controls` classes, as `Wiggle.tsx` does.
+
+## License
+
+[MIT](LICENSE)

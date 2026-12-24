@@ -5,6 +5,7 @@ export type Experiment = {
   id: string;
   title: string;
   blurb: string;
+  techniques: string; // finishes the sentence "Built with ..."
   component: ComponentType;
 };
 
@@ -14,7 +15,8 @@ export const experiments: Experiment[] = [
   {
     id: "wiggle",
     title: "Wiggle",
-    blurb: "Cards that react to hover, tap and drag.",
+    blurb: "Throw a card and watch it stretch in flight, squash against the walls and settle.",
+    techniques: "Motion values, springs and drag gestures",
     component: Wiggle,
   },
 ];
