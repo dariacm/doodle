@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 260" width="660" height="260" role="img" aria-label="Three nested layers, each with one transform job: jelly-card for drag, jelly-squish for press, jelly-body for speed">
+  <style>
+    text { font: 14px Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #16181d; }
+    .b { font-weight: 600; } .m { fill: #5c626d; } .c { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; } .bad { fill: #b0412f; font-weight: 600; }
+    .line { stroke: #16181d; stroke-width: 1.5; fill: none; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#16181d"/></marker></defs>
+  <rect x=".5" y=".5" width="659" height="259" rx="10" fill="#ffffff" stroke="#dfe2e6"/>
+  <rect x="24" y="24" width="612" height="212" rx="10" fill="#f6e3df" stroke="#868d99"/>
+  <text x="42" y="57" class="c b">.jelly-card</text>
+  <text x="250" y="57">drag: x, y, rotate</text>
+  <rect x="48" y="78" width="564" height="140" rx="10" fill="#f8eed8" stroke="#868d99"/>
+  <text x="66" y="111" class="c b">.jelly-squish</text>
+  <text x="250" y="111">press: scaleX, scaleY</text>
+  <rect x="72" y="132" width="516" height="68" rx="10" fill="#dfece4" stroke="#868d99"/>
+  <text x="90" y="165" class="c b">.jelly-body</text>
+  <text x="250" y="165">speed: matrix() from the springs</text>
+  <text x="618" y="57" text-anchor="end" class="m">measured by Motion</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 380" width="750" height="380" role="img" aria-label="The same x offset puts a card inside the box with four cards, but outside it with three, because its home moved">
+  <style>
+    text { font: 14px Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #16181d; }
+    .b { font-weight: 600; } .m { fill: #5c626d; } .c { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; } .bad { fill: #b0412f; font-weight: 600; }
+    .line { stroke: #16181d; stroke-width: 1.5; fill: none; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#16181d"/></marker></defs>
+  <rect x=".5" y=".5" width="749" height="379" rx="10" fill="#ffffff" stroke="#dfe2e6"/>
+  <text x="30" y="34" class="b">4 cards: the green card is dragged to the wall</text>
+  <rect x="30" y="46" width="627.6" height="120" rx="8" fill="#f6f7f8" stroke="#868d99"/>
+  <rect x="189.0" y="80" width="64.8" height="70" rx="10" fill="#d9705f"/>
+  <rect x="270.6" y="80" width="64.8" height="70" rx="10" fill="#e0b252"/>
+  <rect x="433.8" y="80" width="64.8" height="70" rx="10" fill="#6c9bc0"/>
+  <rect x="352.2" y="80" width="64.8" height="70" rx="10" fill="none" stroke="#6fa88a" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="592.8" y="80" width="64.8" height="70" rx="10" fill="#6fa88a"/>
+  <path class="line" marker-end="url(#a)" d="M352.2 68H592.8"/>
+  <text x="472.5" y="62" text-anchor="middle" class="c">x = 401</text>
+  <text x="384.59999999999997" y="120" text-anchor="middle" class="m">home</text>
+  <text x="30" y="212" class="b">3 cards: home moves right, x stays the same</text>
+  <rect x="30" y="224" width="627.6" height="120" rx="8" fill="#f6f7f8" stroke="#868d99"/>
+  <rect x="229.8" y="258" width="64.8" height="70" rx="10" fill="#d9705f"/>
+  <rect x="311.4" y="258" width="64.8" height="70" rx="10" fill="#e0b252"/>
+  <rect x="393.0" y="258" width="64.8" height="70" rx="10" fill="none" stroke="#6fa88a" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="633.6" y="258" width="64.8" height="70" rx="10" fill="#6fa88a"/>
+  <path class="line" marker-end="url(#a)" d="M393.0 246H633.6"/>
+  <text x="513.3" y="240" text-anchor="middle" class="c">x = 401</text>
+  <text x="425.4" y="298" text-anchor="middle" class="m">home</text>
+  <text x="720" y="362" text-anchor="end" class="bad">68px outside</text>
+</svg>
