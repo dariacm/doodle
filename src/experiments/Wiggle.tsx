@@ -2,6 +2,7 @@ import {
   animate,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
@@ -113,6 +114,12 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
   // This spring has enough damping not to wobble, so the face changes smoothly.
   const fear = useSpring(useTransform(() => thrown.get() * speedFear.get()), { stiffness: 600, damping: 50 });
 
+  // A flight can end in two ways: the card comes to rest (onDragTransitionEnd, below), or something interrupts it,
+  // like resizing the window. Without this, the card would still count as thrown and look scared when next moved.
+  const endFlight = () => thrown.set(0);
+  useMotionValueEvent(x, "animationCancel", endFlight);
+  useMotionValueEvent(y, "animationCancel", endFlight);
+
   // "Line up": whenever the number changes, slide home with a spring.
   // useEffect runs code AFTER React has drawn the screen, and again each time a value in [ ] changes.
   // (It also runs once on first load, when the card is already home, so nothing visible happens.)
@@ -144,6 +151,7 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
       dragMomentum={!reduceMotion}
       onDragStart={() => thrown.set(0)}
       onDragEnd={() => thrown.set(reduceMotion ? 0 : 1)}
+      onDragTransitionEnd={endFlight}
       // When thrown, the card keeps gliding and bounces off the walls of the box.
       dragTransition={{ bounceStiffness: 500, bounceDamping: 12 }}
       // Turns on the "pressed" look of the layer below.
