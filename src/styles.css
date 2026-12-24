@@ -68,10 +68,10 @@ h1, h2, p { margin: 0; }
 .button:hover { background: var(--hover); }
 
 /* Wiggle */
+/* Don't set touch-action here: Motion sets it on each card, and swiping the space around them should scroll the page. */
 .jelly-box {
   position: relative; flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 28px;
   min-height: 440px; padding: 24px;
-  touch-action: none; /* lets touch-drag move cards instead of scrolling the page */
 }
 .jelly-card { width: 108px; height: 140px; cursor: grab; user-select: none; }
 .jelly-squish { height: 100%; }
