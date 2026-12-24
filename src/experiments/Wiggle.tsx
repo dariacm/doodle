@@ -1,46 +1,169 @@
-import { motion } from "motion/react";
-import { useState } from "react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from "motion/react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
-const COLORS = ["#ff6b6b", "#ffd166", "#06d6a0", "#4cc9f0", "#b388eb"];
+// The same five colours as the logo (docs/banner.svg and public/favicon.svg). Change them together.
+const COLORS = ["#d9705f", "#e0b252", "#6fa88a", "#6c9bc0", "#9a86bd"];
 
-// A "motion.div" is a normal <div> that knows how to animate.
-// whileHover / whileTap describe how it should look in those states,
-// and Motion animates between them for us.
+// How fast (in pixels per second) a card has to move to reach full stretch.
+const FULL_STRETCH_SPEED = 3000;
+// The most a card can stretch or squash: 0.35 means up to 35% longer and 35% thinner.
+const MAX_STRETCH = 0.35;
+// A thrown card starts to worry at the first speed and is terrified at the second (pixels per second).
+const SCARY_SPEEDS = [50, 400];
+
 export function Wiggle() {
-  // useState keeps a value between renders; changing it re-renders the component.
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState(4);
+  // Lower damping = the spring loses energy slower = more wobble.
+  const [damping, setDamping] = useState(8);
+  // Bumping this number tells every card to slide home (see JellyCard).
+  const [lineUp, setLineUp] = useState(0);
+  // A ref points at a real DOM element; the cards use it as the walls of their box.
+  const boxRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="stack">
-      <p>Hover, click or drag the cards.</p>
-
-      <div className="wiggle-grid">
-        {COLORS.slice(0, count).map((color, i) => (
-          <motion.div
-            key={color}
-            className="wiggle-card"
-            style={{ background: color }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08 }}
-            whileHover={{ rotate: [0, -8, 8, -4, 0], scale: 1.08 }}
-            whileTap={{ scale: 0.9 }}
-            drag
-            dragSnapToOrigin
-          />
+    <div className="panel">
+      <div ref={boxRef} className="jelly-box">
+        {COLORS.slice(0, count).map((color) => (
+          <JellyCard key={color} color={color} damping={damping} boxRef={boxRef} lineUp={lineUp} />
         ))}
       </div>
 
-      <label className="row">
-        Cards: {count}
-        <input
-          type="range"
-          min={1}
-          max={COLORS.length}
-          value={count}
-          onChange={(e) => setCount(Number(e.target.value))}
-        />
-      </label>
+      <div className="controls">
+        <label className="row">
+          Cards
+          <input type="range" min={1} max={COLORS.length} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+          <output>{count}</output>
+        </label>
+        <label className="row">
+          Wobbliness
+          {/* The slider runs "backwards": sliding right lowers damping, which adds wobble. */}
+          <input type="range" min={3} max={30} value={33 - damping} onChange={(e) => setDamping(33 - Number(e.target.value))} />
+          <output>{damping < 8 ? "jelly" : damping < 18 ? "bouncy" : "firm"}</output>
+        </label>
+        <button className="button" onClick={() => setLineUp((n) => n + 1)}>
+          Line up
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type JellyCardProps = {
+  color: string;
+  damping: number;
+  boxRef: RefObject<HTMLDivElement | null>;
+  lineUp: number;
+};
+
+function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
+  // 1. Position. Motion values hold numbers that change every frame
+  //    WITHOUT re-rendering React. Dragging updates them directly.
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  // 2. Speed. useVelocity gives "how fast is x changing", in pixels per second.
+  const vx = useVelocity(x);
+  const vy = useVelocity(y);
+
+  // 3. Stretch. Moving sideways makes the card wide and short; moving up/down makes it tall and thin.
+  //    useTransform(() => ...) recalculates whenever any motion value it reads changes.
+  const stretch = useTransform(() => {
+    const s = (Math.abs(vx.get()) - Math.abs(vy.get())) / FULL_STRETCH_SPEED;
+    return Math.max(-MAX_STRETCH, Math.min(MAX_STRETCH, s));
+  });
+
+  // 4. Jelly. A spring follows the stretch but overshoots and wobbles before settling.
+  //    This is what makes the card jiggle after a sudden stop.
+  const spring = { stiffness: 300, damping, mass: 0.8 };
+  const scaleX = useSpring(useTransform(stretch, (s) => 1 + s), spring);
+  const scaleY = useSpring(useTransform(stretch, (s) => 1 - s), spring);
+  // Lean into the direction of travel, like a jelly being dragged.
+  const rotate = useSpring(useTransform(vx, [-2000, 2000], [-12, 12], { clamp: true }), spring);
+
+  // 5. Fear. 0 = calm, 1 = terrified. Only a card that has been let go gets scared:
+  //    "thrown" is 1 after you release it and 0 while you hold it.
+  const thrown = useMotionValue(0);
+  const speed = useTransform(() => Math.hypot(vx.get(), vy.get()));
+  const speedFear = useTransform(speed, SCARY_SPEEDS, [0, 1]);
+  // This spring has enough damping not to wobble, so the face changes smoothly.
+  const fear = useSpring(useTransform(() => thrown.get() * speedFear.get()), { stiffness: 600, damping: 50 });
+
+  // "Line up": whenever the number changes, slide home with a spring.
+  // useEffect runs code AFTER React has drawn the screen, and again each time a value in [ ] changes.
+  // (It also runs once on first load, when the card is already home, so nothing visible happens.)
+  useEffect(() => {
+    thrown.set(0); // sliding home isn't scary
+    const toHome = { type: "spring", stiffness: 200, damping: 14 } as const;
+    const ax = animate(x, 0, toHome);
+    const ay = animate(y, 0, toHome);
+    // The "cleanup": stop the animation if the card disappears mid-slide.
+    return () => {
+      ax.stop();
+      ay.stop();
+    };
+  }, [lineUp, x, y, thrown]);
+
+  return (
+    <motion.div
+      className="jelly-card"
+      style={{ x, y, rotate }}
+      drag
+      dragConstraints={boxRef}
+      dragElastic={0.15}
+      onDragStart={() => thrown.set(0)}
+      onDragEnd={() => thrown.set(1)}
+      // When thrown, the card keeps gliding and bounces off the walls of the box.
+      dragTransition={{ bounceStiffness: 500, bounceDamping: 12 }}
+      // Squish on press: wider and flatter, like pushing down on jelly.
+      whileTap={{ scaleX: 1.12, scaleY: 0.88 }}
+      whileDrag={{ zIndex: 1, cursor: "grabbing" }}
+    >
+      <motion.div className="jelly-body" style={{ background: color, scaleX, scaleY }}>
+        <Face vx={vx} vy={vy} fear={fear} />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+type FaceProps = {
+  vx: MotionValue<number>;
+  vy: MotionValue<number>;
+  fear: MotionValue<number>;
+};
+
+// The eyes look where the card is going. The more fear, the more the face changes:
+// wide eyes, tiny pupils, worried eyebrows, and a smile that fades into a scream.
+function Face({ vx, vy, fear }: FaceProps) {
+  const lookX = useTransform(vx, [-1500, 1500], [-3.5, 3.5], { clamp: true });
+  const lookY = useTransform(vy, [-1500, 1500], [-3, 3], { clamp: true });
+  const eyeScale = useTransform(fear, [0, 1], [1, 1.35]);
+  const pupilScale = useTransform(fear, [0, 1], [1, 0.5]);
+  const calm = useTransform(fear, [0, 1], [1, 0]);
+
+  return (
+    <div className="jelly-face" aria-hidden>
+      <div className="jelly-eyes">
+        <motion.span className="jelly-eye" style={{ scale: eyeScale }}>
+          <motion.span className="jelly-brow" style={{ opacity: fear, rotate: -20 }} />
+          <motion.span className="jelly-pupil" style={{ x: lookX, y: lookY, scale: pupilScale }} />
+        </motion.span>
+        <motion.span className="jelly-eye" style={{ scale: eyeScale }}>
+          <motion.span className="jelly-brow" style={{ opacity: fear, rotate: 20 }} />
+          <motion.span className="jelly-pupil" style={{ x: lookX, y: lookY, scale: pupilScale }} />
+        </motion.span>
+      </div>
+      <div className="jelly-mouth">
+        <motion.span className="jelly-smile" style={{ opacity: calm }} />
+        <motion.span className="jelly-scream" style={{ opacity: fear, scale: fear }} />
+      </div>
     </div>
   );
 }
