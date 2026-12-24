@@ -2,6 +2,7 @@ import {
   animate,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   useVelocity,
@@ -16,6 +17,8 @@ const COLORS = ["#d9705f", "#e0b252", "#6fa88a", "#6c9bc0", "#9a86bd"];
 const FULL_STRETCH_SPEED = 3000;
 // The most a card can stretch or squash: 0.35 means up to 35% longer and 35% thinner.
 const MAX_STRETCH = 0.35;
+// The most a card leans into the direction of travel, in degrees.
+const MAX_TILT = 12;
 // A thrown card starts to worry at the first speed and is terrified at the second (pixels per second).
 const SCARY_SPEEDS = [50, 400];
 
@@ -71,6 +74,13 @@ type JellyCardProps = {
 };
 
 function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
+  // Some people get dizzy or sick from animation and turn on "reduce motion" in their system settings.
+  // For them, cards can still be dragged but stay rigid and stop where they're dropped.
+  // (Motion reads the setting when the card first appears, so changing it needs a page refresh.)
+  const reduceMotion = useReducedMotion();
+  const maxStretch = reduceMotion ? 0 : MAX_STRETCH;
+  const maxTilt = reduceMotion ? 0 : MAX_TILT;
+
   // 1. Position. Motion values hold numbers that change every frame
   //    WITHOUT re-rendering React. Dragging updates them directly.
   const x = useMotionValue(0);
@@ -84,7 +94,7 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
   //    useTransform(() => ...) recalculates whenever any motion value it reads changes.
   const stretch = useTransform(() => {
     const s = (Math.abs(vx.get()) - Math.abs(vy.get())) / FULL_STRETCH_SPEED;
-    return Math.max(-MAX_STRETCH, Math.min(MAX_STRETCH, s));
+    return Math.max(-maxStretch, Math.min(maxStretch, s));
   });
 
   // 4. Jelly. A spring follows the stretch but overshoots and wobbles before settling.
@@ -93,7 +103,7 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
   const scaleX = useSpring(useTransform(stretch, (s) => 1 + s), spring);
   const scaleY = useSpring(useTransform(stretch, (s) => 1 - s), spring);
   // Lean into the direction of travel, like a jelly being dragged.
-  const rotate = useSpring(useTransform(vx, [-2000, 2000], [-12, 12], { clamp: true }), spring);
+  const rotate = useSpring(useTransform(vx, [-2000, 2000], [-maxTilt, maxTilt], { clamp: true }), spring);
 
   // 5. Fear. 0 = calm, 1 = terrified. Only a card that has been let go gets scared:
   //    "thrown" is 1 after you release it and 0 while you hold it.
@@ -108,6 +118,12 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
   // (It also runs once on first load, when the card is already home, so nothing visible happens.)
   useEffect(() => {
     thrown.set(0); // sliding home isn't scary
+    if (reduceMotion) {
+      // jump() moves there instantly, with no animation and no leftover speed.
+      x.jump(0);
+      y.jump(0);
+      return;
+    }
     const toHome = { type: "spring", stiffness: 200, damping: 14 } as const;
     const ax = animate(x, 0, toHome);
     const ay = animate(y, 0, toHome);
@@ -116,7 +132,7 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
       ax.stop();
       ay.stop();
     };
-  }, [lineUp, x, y, thrown]);
+  }, [lineUp, x, y, thrown, reduceMotion]);
 
   return (
     <motion.div
@@ -124,13 +140,14 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
       style={{ x, y, rotate }}
       drag
       dragConstraints={boxRef}
-      dragElastic={0.15}
+      dragElastic={reduceMotion ? 0 : 0.15}
+      dragMomentum={!reduceMotion}
       onDragStart={() => thrown.set(0)}
-      onDragEnd={() => thrown.set(1)}
+      onDragEnd={() => thrown.set(reduceMotion ? 0 : 1)}
       // When thrown, the card keeps gliding and bounces off the walls of the box.
       dragTransition={{ bounceStiffness: 500, bounceDamping: 12 }}
       // Squish on press: wider and flatter, like pushing down on jelly.
-      whileTap={{ scaleX: 1.12, scaleY: 0.88 }}
+      whileTap={reduceMotion ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
       whileDrag={{ zIndex: 1, cursor: "grabbing" }}
     >
       <motion.div className="jelly-body" style={{ background: color, scaleX, scaleY }}>
