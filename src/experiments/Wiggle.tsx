@@ -27,6 +27,7 @@ export function Wiggle() {
   const [count, setCount] = useState(4);
   // Lower damping = the spring loses energy slower = more wobble.
   const [damping, setDamping] = useState(8);
+  const wobble = damping < 8 ? "jelly" : damping < 18 ? "bouncy" : "firm";
   // Bumping this number tells every card to slide home (see JellyCard).
   const [lineUp, setLineUp] = useState(0);
   // A ref points at a real DOM element; the cards use it as the walls of their box.
@@ -47,17 +48,26 @@ export function Wiggle() {
         ))}
       </div>
 
+      {/* Screen readers already announce each slider's value, so the visible copies next to them are hidden from them. */}
       <div className="controls">
         <label className="row">
           Cards
           <input type="range" min={1} max={COLORS.length} value={count} onChange={(e) => changeCount(Number(e.target.value))} />
-          <output>{count}</output>
+          <output aria-hidden>{count}</output>
         </label>
         <label className="row">
           Wobbliness
           {/* The slider runs "backwards": sliding right lowers damping, which adds wobble. */}
-          <input type="range" min={3} max={30} value={33 - damping} onChange={(e) => setDamping(33 - Number(e.target.value))} />
-          <output>{damping < 8 ? "jelly" : damping < 18 ? "bouncy" : "firm"}</output>
+          <input
+            type="range"
+            min={3}
+            max={30}
+            value={33 - damping}
+            // Screen readers say this instead of the raw number, which means nothing on its own.
+            aria-valuetext={wobble}
+            onChange={(e) => setDamping(33 - Number(e.target.value))}
+          />
+          <output aria-hidden>{wobble}</output>
         </label>
         <button className="button" onClick={() => setLineUp((n) => n + 1)}>
           Line up
