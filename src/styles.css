@@ -92,5 +92,6 @@ h1, h2, p { margin: 0; }
   .sidebar { padding: 16px 8px; border-right: 0; border-bottom: 1px solid var(--border); }
   .logo { margin-bottom: 12px; }
   .stage { padding: 24px 20px; }
+  .panel { max-height: none; } /* cards stack into more rows here, so let the panel grow to fit them */
   .button { margin-left: 0; }
 }
