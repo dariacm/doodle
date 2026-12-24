@@ -146,12 +146,17 @@ function JellyCard({ color, damping, boxRef, lineUp }: JellyCardProps) {
       onDragEnd={() => thrown.set(reduceMotion ? 0 : 1)}
       // When thrown, the card keeps gliding and bounces off the walls of the box.
       dragTransition={{ bounceStiffness: 500, bounceDamping: 12 }}
-      // Squish on press: wider and flatter, like pushing down on jelly.
-      whileTap={reduceMotion ? undefined : { scaleX: 1.12, scaleY: 0.88 }}
+      // Turns on the "pressed" look of the layer below.
+      whileTap={reduceMotion ? undefined : "pressed"}
       whileDrag={{ zIndex: 1, cursor: "grabbing" }}
     >
-      <motion.div className="jelly-body" style={{ background: color, scaleX, scaleY }}>
-        <Face vx={vx} vy={vy} fear={fear} />
+      {/* Squish on press: wider and flatter, like pushing down on jelly.
+          This needs its own layer. Motion measures the dragged element as a drag starts, and a squish running
+          on that same element makes it misjudge where the walls are. */}
+      <motion.div className="jelly-squish" variants={{ pressed: { scaleX: 1.12, scaleY: 0.88 } }}>
+        <motion.div className="jelly-body" style={{ background: color, scaleX, scaleY }}>
+          <Face vx={vx} vy={vy} fear={fear} />
+        </motion.div>
       </motion.div>
     </motion.div>
   );

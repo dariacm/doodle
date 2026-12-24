@@ -74,6 +74,7 @@ h1, h2, p { margin: 0; }
   touch-action: none; /* lets touch-drag move cards instead of scrolling the page */
 }
 .jelly-card { width: 108px; height: 140px; cursor: grab; user-select: none; }
+.jelly-squish { height: 100%; }
 .jelly-body {
   --ink: #23262d;
   width: 100%; height: 100%; border-radius: 18px; display: grid; place-items: center;
